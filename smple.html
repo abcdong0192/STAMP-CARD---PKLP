@@ -54,7 +54,8 @@
       line-height: 1.4;
       color: white;
       text-shadow: none;
-      opacity: .7;
+      opacity: 0;
+      pointer-events: none;
       transition: opacity 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
                   text-shadow 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
                   color 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -157,21 +158,22 @@
                   background 2.2s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
-#star {
-    display: inline-block;
-    position: absolute;
-    right: 25px;
-    bottom: 25px;
-    text-decoration: none;
-    fill: #fff;
-    opacity: 0;               /* Hidden by default */
-    cursor: pointer;
-    pointer-events: none;     /* Can't click unless visible */
-    transition: opacity .2s ease,
-                transform .2s cubic-bezier(0.34,1.56,0.64,1),
-                fill 1.2s cubic-bezier(0.22,0.61,0.36,1);
-    z-index: 50;
-}
+    #star {
+      display: inline-block;
+      position: absolute;
+      right: 25px;
+      bottom: 25px;
+      text-decoration: none;
+      fill: hsl(357, 0%, 100%);
+      opacity: .7;
+      cursor: pointer;
+      transition: 
+        opacity .3s ease,
+        transform .2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        fill 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+      z-index: 50;
+      filter: drop-shadow(0 0 2px rgba(0,0,0,0.2));
+    }
 
     body.lights-on #star {
       fill: #f5b56b;  /* warm golden glow */
@@ -235,15 +237,7 @@
       bottom: 20px;
       text-decoration: none;
       cursor: pointer;
-          display: inline-block;
-    position: absolute;
-    height: 30px;
-    width: 30px;
-    right: 20px;
-    bottom: 20px;
-    cursor: pointer;
-    z-index: 200;
-    pointer-events: none;
+      pointer-events: none;
       z-index: 200;
     }
 
@@ -290,46 +284,45 @@
         document.onmousemove=mousemove;
     }
 
-function mousemove(event) {
-    var mouse_x = 0, mouse_y = 0;
+    function mousemove(event) {
+        var mouse_x = 0, mouse_y = 0;
+        if (document.attachEvent != null) {
+            mouse_x = window.event.clientX;
+            mouse_y = window.event.clientY;
+        } else if (!document.attachEvent && document.addEventListener) {
+            mouse_x = event.clientX;
+            mouse_y = event.clientY;
+        }
+        status="x = " + mouse_x + ", y = " + mouse_y;
+      
+        var fl = document.getElementById('flashlight'); 
+        fl.style.transform = 'translate(calc(' + mouse_x + 'px - 50vw), ' + 'calc(' + mouse_y + 'px - 50vh))';
+      
+        var m18 = document.getElementById('m18'); 
+        m18.style.left = mouse_x + 'px';  
+        m18.style.top = mouse_y + 'px';
 
-    if (document.attachEvent != null) {
-        mouse_x = window.event.clientX;
-        mouse_y = window.event.clientY;
-    } else {
-        mouse_x = event.clientX;
-        mouse_y = event.clientY;
+        const star=document.getElementById('star');
+        const hovStar=document.getElementById('hovStar');
+        const rect=star.getBoundingClientRect();
+        const starX=rect.left+rect.width/2;
+        const starY=rect.top+rect.height/2;
+        const dx=mouse_x-starX;
+        const dy=mouse_y-starY;
+        const distance=Math.sqrt(dx*dx+dy*dy);
+        const flashlightRadius=90;
+
+        if(distance<flashlightRadius){
+          star.style.opacity=1;
+          star.style.pointerEvents='auto';
+          hovStar.style.pointerEvents='auto';
+        }else{
+          star.style.opacity=0;
+          star.style.pointerEvents='none';
+          hovStar.style.pointerEvents='none';
+        }
     }
-
-    var fl = document.getElementById('flashlight');
-    fl.style.transform =
-        'translate(calc(' + mouse_x + 'px - 50vw), calc(' + mouse_y + 'px - 50vh))';
-
-    var m18 = document.getElementById('m18');
-    m18.style.left = mouse_x + 'px';
-    m18.style.top = mouse_y + 'px';
-
-    // ===== Reveal star only inside flashlight =====
-    const star = document.getElementById("star");
-    const rect = star.getBoundingClientRect();
-
-    const starX = rect.left + rect.width / 2;
-    const starY = rect.top + rect.height / 2;
-
-    const dx = mouse_x - starX;
-    const dy = mouse_y - starY;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-
-    const flashlightRadius = 90; // Adjust to match your flashlight
-
-    if (distance < flashlightRadius) {
-        star.style.opacity = 1;
-        star.style.pointerEvents = "auto";
-    } else {
-        star.style.opacity = 0;
-        star.style.pointerEvents = "none";
-    }
-}
+    init();
 
     // --- DOM refs ---
     var hA = document.getElementById('hovAll'); 
@@ -415,11 +408,7 @@ function mousemove(event) {
       }
     }
 
-    // additional: if lights are on and star is clicked again (toggle off), 
-    // we want to reset star to white or gradual red based on clickCount.
-    // The logic above handles it: when lightsOn becomes false, we set fill based on clickCount.
-    // But we also need to handle the case where clickCount >=18 (easter egg) – fill stays red.
-    // That's already covered.
+
   </script>
 </body>
 </html>
