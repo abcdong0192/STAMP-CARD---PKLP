@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>| PAKIKILAHOK |</title>
+  <style>
+    @font-face {
+      font-family: 'Gilroy'; 
+      src: url('http://files.m18.ru/files/0e53ae0a9b44ca6e.otf') ;
+    }
+
+    html {
+      margin: 0;
+      height: 100%;
+      padding: 0px;
+    }
+
+    body {
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-image: url("PAKIKILAHOK.png");
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center 5px;
+      background-color: #0a0808; /* deep dark base */
+      transition: background-color 1.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* lights-on state: smoother, warmer transition */
+    body.lights-on {
+      background-color: #fef7ee; /* warm light */
+      transition: background-color 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .container {
+      display: inline-block;
+      position: relative;
+      margin-top: 50vh;
+      transform: translate(0, -50%);
+      text-align: center;
+      padding-top: 0px;
+    }
+
+    #hint {
+      position: relative;
+      z-index: 0;
+      width: 350px;
+      font-family: 'Rubik', sans-serif;
+      font-weight: 300;
+      font-size: 18px;
+      line-height: 1.4;
+      color: white;
+      text-shadow: none;
+      opacity: .7;
+      transition: opacity 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                  text-shadow 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  color 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    body.lights-on #hint {
+      color: #1e1a16;
+      opacity: 0.92;
+      text-shadow: 0 0 18px rgba(255, 215, 140, 0.25);
+      transition: color 1.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  opacity 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  text-shadow 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    #btn {
+      position: relative;
+      display: inline-block;
+      margin-top: 30px;
+      padding-top: 14px;
+      padding-bottom: 13px;
+      padding-left: 35px;
+      padding-right: 35px;
+      border: 2px solid #fff;
+      border-radius: 99em;
+      background: rgba(0, 0, 0, .45);
+      opacity: 0.7;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #fff;
+      transition: color 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  background 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  border-color 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  box-shadow 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  opacity 0.6s ease;
+    }
+
+    body.lights-on #btn {
+      border-color: #c8b09a;
+      background: rgba(255, 235, 210, 0.75);
+      color: #1e1a16;
+      box-shadow: 0 0 30px rgba(255, 200, 120, 0.25);
+      transition: border-color 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  background 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  color 1.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  box-shadow 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    #hint.hovered {
+      text-shadow: 0 0 20px rgba(255, 255, 255, .5);
+      opacity: 1;
+      transition: text-shadow .5s ease, opacity .5s ease;
+    }
+
+    body.lights-on #hint.hovered {
+      text-shadow: 0 0 28px rgba(210, 150, 70, 0.5);
+    }
+
+    #btn.hovered {  
+      color: black;
+      background: white;
+      box-shadow: 0 0 20px rgba(255, 255, 255, .2);
+      opacity: 1;
+    }
+
+    body.lights-on #btn.hovered {
+      background: #fff8ed;
+      color: #1a150f;
+      box-shadow: 0 0 40px rgba(255, 190, 100, 0.4);
+    }
+
+    /* flashlight – smoother radial fade + blur transition */
+    #flashlight {
+      position: fixed;
+      left: -100%;
+      top: -100%;
+      height: 300%;
+      width: 300%;
+      background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 5%, rgba(0, 0, 0, 0.97) 12%);
+      filter: blur(6px);
+      transition: 
+        left 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        top 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        opacity 1.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+        filter 1.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+        background 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+      pointer-events: none;
+      will-change: opacity, filter, background;
+    }
+
+    /* lights-on: smooth disappearance with a subtle warm glow fade */
+    body.lights-on #flashlight {
+      opacity: 0;
+      filter: blur(0px);
+      background: radial-gradient(circle at 50% 50%, rgba(255, 230, 180, 0.15) 5%, rgba(255, 220, 170, 0.05) 12%);
+      transition: opacity 2.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  filter 2.2s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  background 2.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    #star {
+      display: inline-block;
+      position: absolute;
+      right: 25px;
+      bottom: 25px;
+      text-decoration: none;
+      fill: hsl(357, 0%, 100%);
+      opacity: .7;
+      cursor: pointer;
+      transition: 
+        opacity .3s ease,
+        transform .2s cubic-bezier(0.34, 1.56, 0.64, 1),
+        fill 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+      z-index: 50;
+      filter: drop-shadow(0 0 2px rgba(0,0,0,0.2));
+    }
+
+    body.lights-on #star {
+      fill: #f5b56b;  /* warm golden glow */
+      opacity: 1;
+      filter: drop-shadow(0 0 12px rgba(255, 180, 80, 0.5));
+      transition: fill 1.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+                  opacity 0.8s ease,
+                  filter 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    #star.hovered {
+      opacity: 1;
+    }
+
+    #star.pressed {
+      transform: scale(0.7, 0.7);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #m18 {
+      display: none;
+      position: fixed;
+      left: 0px;
+      top: 0px;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.6s ease;
+    }
+
+    #hovAll {
+      display: inline-block;
+      position: absolute;
+      z-index: 100;
+      height: 390px;
+      width: 350px;
+      left: 50%;
+      top: 50vh;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    #hovBtn {
+      display: inline-block;
+      position: absolute;
+      height: 60px;
+      width: 350px;
+      left: 0vw;
+      top: 100%;
+      transform: translate(0, -105%);
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    #hovStar {
+      display: inline-block;
+      position: absolute;
+      height: 30px;
+      width: 30px;
+      right: 20px;
+      bottom: 20px;
+      text-decoration: none;
+      cursor: pointer;
+      pointer-events: auto;
+      z-index: 200;
+    }
+
+    body.egg-cursor-none {
+      cursor: none;
+    }
+    body.egg-cursor-none #hovBtn,
+    body.egg-cursor-none #hovStar {
+      cursor: none;
+    }
+
+    /* subtle background image brightness transition for extra smoothness */
+    body.lights-on {
+      background-image: url("PAKIKILAHOK.png");
+      background-blend-mode: normal;
+    }
+  </style>
+</head>
+<body>
+  <link href="https://fonts.googleapis.com/css?family=Rubik:300,300i,400,400i,500,500i,700,700i,900,900i&amp;subset=cyrillic" rel="stylesheet">
+
+  <svg width="20" height="19.02" id="star">
+    <title>Star</title>
+    <polygon points="10 0 12.36 7.26 20 7.26 13.82 11.76 16.18 19.02 10 14.53 3.82 19.02 6.18 11.76 0 7.26 7.64 7.26 10 0"/>
+  </svg>
+
+  <div id="flashlight"></div>
+
+  <div id="hovAll">
+    <a href="#" id="hovBtn"></a>
+  </div>
+
+  <div id="hovStar" href="#"></div>
+
+  <img id="m18" src="C:\Users\criza\Downloads\PAKIKILAHOK.png" alt="easter egg"/>
+
+  <script>
+    // --- mouse tracking (kept original) ---
+    ns4 = (document.layers)? true:false
+    ie4 = (document.all)? true:false
+
+    function init() {
+        if (ns4) {document.captureEvents(Event.MOUSEMOVE);}
+        document.onmousemove=mousemove;
+    }
+
+    function mousemove(event) {
+        var mouse_x = 0, mouse_y = 0;
+        if (document.attachEvent != null) {
+            mouse_x = window.event.clientX;
+            mouse_y = window.event.clientY;
+        } else if (!document.attachEvent && document.addEventListener) {
+            mouse_x = event.clientX;
+            mouse_y = event.clientY;
+        }
+        status="x = " + mouse_x + ", y = " + mouse_y;
+      
+        var fl = document.getElementById('flashlight'); 
+        fl.style.transform = 'translate(calc(' + mouse_x + 'px - 50vw), ' + 'calc(' + mouse_y + 'px - 50vh))';
+      
+        var m18 = document.getElementById('m18'); 
+        m18.style.left = mouse_x + 'px';  
+        m18.style.top = mouse_y + 'px';
+    }
+    init();
+
+    // --- DOM refs ---
+    var hA = document.getElementById('hovAll'); 
+    var hB = document.getElementById('hovBtn');
+    var hS = document.getElementById('hovStar');
+    var starEl = document.getElementById('star');
+    var bodyEl = document.body;
+    var flashlight = document.getElementById('flashlight');
+
+    let lightsOn = false;
+    let clickCount = 0;
+
+    // --- hover effects ---
+    hA.onmouseover = function () {
+      document.getElementById('hint').classList.add("hovered");
+    }
+    hA.onmouseout = function () {
+      document.getElementById('hint').classList.remove("hovered");
+    }
+
+    hB.onmouseover = function () {
+      document.getElementById('btn').classList.add("hovered");
+    }
+    hB.onmouseout = function () {
+      document.getElementById('btn').classList.remove("hovered");
+    }
+
+    // star interactions
+    hS.onmouseover = function () {
+      starEl.classList.add("hovered");
+    }
+    hS.onmouseout = function () {
+      starEl.classList.remove("hovered");
+    }
+
+    hS.onmousedown = function () {
+      starEl.classList.add("pressed");
+    }
+    hS.onmouseup = function () {
+      starEl.classList.remove("pressed");
+    }
+
+    // ----- MAIN CLICK: toggle lights smoothly + easter egg -----
+    hS.onclick = function (e) {
+      clickCount++;
+
+      // toggle lights with smooth transitions (CSS handles the rest)
+      lightsOn = !lightsOn;
+      
+      if (lightsOn) {
+        bodyEl.classList.add('lights-on');
+        // optional: small extra smoothness – force reflow for transition (not needed)
+      } else {
+        bodyEl.classList.remove('lights-on');
+        // revert star fill if not in easter egg mode
+        if (clickCount < 18) {
+          starEl.style.fill = ''; // let CSS decide (white/gold)
+        }
+      }
+
+      // --- EASTER EGG (original) ---
+      if (clickCount >= 18) {
+        bodyEl.classList.add('egg-cursor-none');
+        hB.style.cursor = 'none';
+        hS.style.cursor = 'none';
+        var m18 = document.getElementById('m18');
+        m18.style.display = 'inline-block';
+        starEl.style.fill = 'hsl(357, 79%, 59%)';
+        starEl.style.opacity = 1;
+        // if easter egg triggers, we also turn lights on (smoothly)
+        if (!lightsOn) {
+          lightsOn = true;
+          bodyEl.classList.add('lights-on');
+        }
+      } else {
+        // gradual red shift (original) only when lights are off
+        if (!lightsOn) {
+          starEl.style.fill = 'hsl(357, ' + (4 * clickCount) + '%, 59%)';
+        } else {
+          // lights on: keep gold (remove inline style)
+          starEl.style.fill = '';
+        }
+      }
+    }
+
+    // additional: if lights are on and star is clicked again (toggle off), 
+    // we want to reset star to white or gradual red based on clickCount.
+    // The logic above handles it: when lightsOn becomes false, we set fill based on clickCount.
+    // But we also need to handle the case where clickCount >=18 (easter egg) – fill stays red.
+    // That's already covered.
+  </script>
+</body>
+</html>
