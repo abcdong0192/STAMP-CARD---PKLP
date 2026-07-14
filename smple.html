@@ -254,9 +254,19 @@
       background-image: url("PAKIKILAHOK.png");
       background-blend-mode: normal;
     }
-  </style>
+
+    stamps {
+        margin-top: 60px;
+        position:relative;
+    }
+
+    week1 {
+        position: relative;
+        margin-top: 1000px;
+    }
+  #introScreen{position:fixed;inset:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;color:#fff;font-family:Arial,sans-serif;text-align:center;padding:20px}#introScreen button{margin-top:24px;padding:12px 28px;font-size:18px;border:none;border-radius:30px;cursor:pointer}body.main-hidden>*:not(#introScreen){display:none!important}</style>
 </head>
-<body>
+<body class="main-hidden"><div id="introScreen"><h2>hi miss, mejo nagbrownout po,<br>paki-ilawan na lang po salamat pooo</h2><button onclick="document.body.classList.remove('main-hidden');document.getElementById('introScreen').style.display='none';">Proceed</button></div>
   <link href="https://fonts.googleapis.com/css?family=Rubik:300,300i,400,400i,500,500i,700,700i,900,900i&amp;subset=cyrillic" rel="stylesheet">
 
   <svg width="20" height="19.02" id="star">
@@ -273,7 +283,10 @@
   <div id="hovStar" href="#"></div>
 
   <img id="m18" src="C:\Users\criza\Downloads\PAKIKILAHOK.png" alt="easter egg"/>
-  <img src="WEEK4.jpg">
+  
+  <div id="stamps">
+    <img id="week1" src="D:\STAMP CARD - PKLP\WEEK1.jpg">
+  </div>
 
   <script>
     // --- mouse tracking (kept original) ---
